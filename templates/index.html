@@ -24,5 +24,15 @@
         <li>Second item</li>
         <li>Third item</li>
     </ol>
+        <h1>Quiz Algonova</h1>
+        <p>Pick the quiz at the bottom</p>
+
+        {% for row in quizzes %}
+            <divv class="quiz-card">
+                <h3>{{ row[1] }}</h3>
+                <p>{{ row[2] }}</p>
+                <a href="/quiz/{{ row[0] }}">See questions</a>
+            </div>
+        {% endfor %}
 </body>
 </html>
