@@ -14,6 +14,21 @@ def index():
 def about():
     return '<h1>About</h1><p>Quiz application made with Algonove class.</p>'
 
+@app.route('/start', methods=['POST'])
+def start_quiz():
+    quiz_id = int(request.form.get('quiz_id'))
+    session['quiz_id'] = quiz_id
+    session['number'] = 0
+    session['score'] = 0
+    return redirect(url_for('test'))
+
+@app.route('/test')
+def test():
+    quiz_id = session.get('quiz_id')
+    number = session.get('number')
+    score = session.get('score')
+    return render_template('test.html', quiz_id=quiz_id, number=number, score=score)
+
 @app.route('/quiz/<int:quiz_id>')
 def quiz(quiz_id):
     questions = Database2.get_questions(quiz_id)
