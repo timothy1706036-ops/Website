@@ -3,22 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Quiz Algonova</title>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <p>Question {{ number }} from {{ total }} &nbsp; &nbsp; Score: {{ score }}</p>
-    </p>
-    <div class = "card">
+    <p>Question {{ number + 1 if question else number }} from {{ total }} &nbsp; &nbsp; Score: {{ score }}</p>
+    <div class="card">
+        {% if question %}
         <h3>{{ question }}</h3>
         <form method="POST">
             {% for o in options %}
-            <label style="display: block;margin:6px 0;">
+            <label style="display: block; margin:6px 0;">
                 <input type="radio" name="answer" value="{{ o }}" required style="width:auto;"> {{ o }}
             </label>
             {% endfor %}
             <br>
-            <button type="submit">Submit Answer</button>\
+            <button type="submit">Submit Answer</button>
         </form>
+        {% else %}
+        <h3>Quiz Completed! Score: {{ score }}/{{ total }}</h3>
+        <a href="/">Back to Home</a>
+        {% endif %}
     </div>
 </body>
 </html>

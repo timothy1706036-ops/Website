@@ -28,10 +28,10 @@
         <p>Pick the quiz at the bottom</p>
 
         {% for row in quizzes %}
-            <divv class="quiz-card">
+            <div class="quiz-card">
                 <h3>{{ row[1] }}</h3>
                 <p>{{ row[2] }}</p>
-                <a href="/quiz/{{ row[0] }}">See questions</a>
+                <a href="{{url_for('quiz', quiz_id=row[0])}}">See questions</a>
             </div>
         {% endfor %}
 </body>

@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template, session, redirect, url_for
+from flask import Flask, request, render_template, session, redirect, url_for, send_from_directory
 import Database2
 
 app = Flask(__name__)
@@ -14,23 +14,69 @@ def index():
 def about():
     return '<h1>About</h1><p>Quiz application made with Algonove class.</p>'
 
+
 @app.route('/start', methods=['POST'])
 def start_quiz():
-    quiz_id = int(request.form.get('quiz_id'))
+    quiz_id = request.form.get('quiz_id', type=int)
+    if quiz_id is None:
+        return redirect(url_for('index'))
+
     session['quiz_id'] = quiz_id
     session['number'] = 0
     session['score'] = 0
     return redirect(url_for('test'))
 
-@app.route('/test')
+
+@app.route('/test', methods=['GET', 'POST'])
 def test():
     quiz_id = session.get('quiz_id')
-    number = session.get('number')
-    score = session.get('score')
-    return render_template('test.html', quiz_id=quiz_id, number=number, score=score)
+    number = session.get('number', 0)
+    score = session.get('score', 0)
+
+    if quiz_id is None:
+        return redirect(url_for('index'))
+
+    questions = Database2.get_questions(quiz_id)
+    total = len(questions)
+
+    if request.method == 'POST' and number < total:
+        if request.form.get('answer') == questions[number][1]:
+            score += 1
+
+        number += 1
+        session['score'] = score
+        session['number'] = number
+        return redirect(url_for('test'))
+
+    question, options = None, []
+    if number < total:
+        question = questions[number][0]
+        options = list(questions[number][1:])
+
+    return render_template(
+        'quiz.html',
+        quiz_id=quiz_id,
+        number=number,
+        score=score,
+        question=question,
+        options=options,
+        total=total,
+    )
+
 
 @app.route('/quiz/<int:quiz_id>')
 def quiz(quiz_id):
-    questions = Database2.get_questions(quiz_id)
-    return render_template('quiz.html', questions=questions, quiz_id=quiz_id)
+    session['quiz_id'] = quiz_id
+    session['number'] = 0
+    session['score'] = 0
+    return redirect(url_for('test'))
+
+@app.route('/<path:filename>')
+def send_js(filename):
+    return send_from_directory('', filename)
+
+@app.route('/style.css')
+def stylesheet():
+    return send_from_directory('.', 'style.css')
+
 app.run(debug=True)
