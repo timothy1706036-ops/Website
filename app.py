@@ -1,18 +1,22 @@
+import os
+
 from flask import Flask, request, render_template, session, redirect, url_for, send_from_directory
 import Database3
 
 app = Flask(__name__)
-app.secret_key = 'your_secret_key'  # Replace with a real secret key
-app.config['SECRET_KEY'] = 'your_secret_key'
+app.secret_key = os.environ.get('SECRET_KEY', 'development-only-secret-key')
+
+# Initialize the database when the app starts (also needed by hosted deployments).
+Database3.create_tables()
+Database3.fill_data()
+
 
 @app.route('/')
 def index():
     quizzes = Database3.get_quizzes()
-    if 'username' in session:
-        name = session['username']
-    else:
-        name = ''
-    return render_template('index.html', quizzes=quizzes)
+    name = session.get('username', '')
+    return render_template('index.html', quizzes=quizzes, username=name)
+
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -22,18 +26,19 @@ def login():
         if Database3.check_login(username, password):
             session['username'] = username
             return redirect('/')
-        else:
-            return render_template('login.html', error='Invalid username or password')
+        return render_template('login.html', error='Invalid username or password')
     return render_template('login.html', error='')
+
 
 @app.route('/logout')
 def logout():
-    session['username'] = ''
+    session.pop('username', None)
     session['score'] = 0
     session['number'] = 0
-    if 'quiz_id' in session:
-        session.pop('quiz_id')
+    session.pop('quiz_id', None)
     return redirect('/')
+
+
 @app.route('/about')
 def about():
     return '<h1>About</h1><p>Quiz application made with Algonove class.</p>'
@@ -42,7 +47,7 @@ def about():
 @app.route('/start', methods=['POST'])
 def start_quiz():
     quiz_id = request.form.get('quiz_id', type=int)
-    if is_logged_in() == False:
+    if not is_logged_in():
         return redirect('/login')
 
     session['quiz_id'] = quiz_id
@@ -95,18 +100,20 @@ def quiz(quiz_id):
     session['score'] = 0
     return redirect(url_for('test'))
 
+
 @app.route('/<path:filename>')
 def send_js(filename):
-    return send_from_directory('', filename)
+    return send_from_directory('.', filename)
+
 
 @app.route('/style.css')
 def stylesheet():
     return send_from_directory('.', 'style.css')
 
-def is_logged_in():
-    if 'username' in session:
-        if session['username'] != '':
-            return True
-    return False
 
-app.run(debug=True)
+def is_logged_in():
+    return bool(session.get('username'))
+
+
+if __name__ == '__main__':
+    app.run(debug=True)

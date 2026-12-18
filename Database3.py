@@ -25,9 +25,10 @@ code is never rewritten again.
 Run it:  python database.py
 ============================================================
 """
+import os
 import sqlite3
 
-DB = "quiz3.db"   # <-- ONE database file, used all the way to Lesson 8
+DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "quiz3.db")
 
 
 def create_tables():
