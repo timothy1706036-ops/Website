@@ -25,13 +25,27 @@
         <li>Third item</li>
     </ol>
         <h1>Quiz Algonova</h1>
-        <p>Pick the quiz at the bottom</p>
+        {% if username != ''%}
+            <p>Hi <b>{{ username }}</b>, pick a quiz to start.</p>
+        {% else %}
+            <div class = "card">
+                <h3>Want to play a quiz?</h3>
+                <p>You have to log in first so your score can be recorded.</p>
+                <a href="/login">Login</a>
+            </div>
+            <hr>
+        {% endif %}
 
         {% for row in quizzes %}
-            <div class="quiz-card">
+            <div class="card">
                 <h3>{{ row[1] }}</h3>
                 <p>{{ row[2] }}</p>
-                <a href="{{url_for('quiz', quiz_id=row[0])}}">See questions</a>
+                {% if username != ''%}
+                    <form action="/start" method="POST">
+                        <input type="hidden" name="quiz_id" value="{{ row[0] }}">
+                        <button type="submit">Start</button>
+                    </form>
+                        {% endif %}
             </div>
         {% endfor %}
 </body>
